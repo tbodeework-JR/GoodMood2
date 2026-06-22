@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoodMood 🍽️ ร้านอาหารสำหรับทีม</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      text-align: center;
+      padding: 40px 16px 28px;
+    }
+    .site-header h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .site-header h1 span { color: #f97316; }
+    .site-header p { color: #94a3b8; margin-top: 6px; font-size: 0.95rem; }
+
+    /* ─── FILTER CARD ─── */
+    .filter-wrap { display: flex; justify-content: center; padding: 0 16px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    /* ─── CHIPS ─── */
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .chip {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 1.5px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: #f97316; color: #f97316; }
+    .chip.active { background: #f97316; border-color: #f97316; color: #fff; font-weight: 600; }
+
+    /* ─── BUDGET ─── */
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .budget-value { font-size: 1.1rem; font-weight: 700; color: #f97316; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f97316;
+      margin-bottom: 28px;
+      cursor: pointer;
+    }
+
+    /* ─── TEAM ─── */
+    .team-row { display: flex; gap: 10px; margin-bottom: 28px; }
+    .team-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1.5px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .team-btn:hover { border-color: #f97316; color: #f97316; }
+    .team-btn.active { background: #f97316; border-color: #f97316; color: #fff; font-weight: 600; }
+
+    /* ─── SUBMIT ─── */
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      background: #f97316;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-main:hover { background: #ea6c0a; }
+    .btn-main:active { transform: scale(0.98); }
+    .btn-main:disabled { background: #475569; cursor: not-allowed; }
+
+    /* ─── LOADING ─── */
+    .loading { display: none; text-align: center; padding: 28px 0 8px; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid #334155;
+      border-top-color: #f97316;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { color: #94a3b8; font-size: 0.9rem; }
+
+    /* ─── ERROR ─── */
+    .error-box {
+      display: none;
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #fca5a5;
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════════════
+       RESULTS
+    ══════════════════════════════════════ */
+    .results-wrap { display: none; padding: 0 16px; }
+
+    /* ─── CONTEXT BAR ─── */
+    .context-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 760px;
+      margin: 0 auto 28px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .context-info { font-size: 0.9rem; color: #94a3b8; }
+    .context-info strong { color: #f1f5f9; }
+    .btn-back {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #64748b;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+    .btn-back:hover { border-color: #94a3b8; color: #f1f5f9; }
+
+    /* ─── SECTION TITLE ─── */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .section-title .sub { color: #64748b; font-weight: 400; font-size: 0.85rem; }
+
+    /* ─── TOP 3 GRID ─── */
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 760px;
+      margin: 0 auto 32px;
+    }
+
+    .top-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px 18px;
+      position: relative;
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .top-card:hover { transform: translateY(-3px); }
+    .top-card.rank-1 { border-color: #b45309; background: linear-gradient(160deg, #1e293b 0%, #1e1a0e 100%); }
+    .top-card.rank-2 { border-color: #475569; background: linear-gradient(160deg, #1e293b 0%, #151d2e 100%); }
+    .top-card.rank-3 { border-color: #78350f; background: linear-gradient(160deg, #1e293b 0%, #1c1408 100%); }
+
+    .rank-medal { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+    .top-card .rest-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    /* ─── TAGS ─── */
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+    .tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .tag.area  { color: #38bdf8; border-color: #0c4a6e; }
+    .tag.price { color: #4ade80; border-color: #14532d; }
+    .tag.star  { color: #fbbf24; border-color: #78350f; }
+    .tag.bts   { color: #c084fc; border-color: #4c1d95; }
+    .tag.cat   { color: #94a3b8; border-color: #1e293b; background: #1e293b; }
+
+    /* ─── AI REVIEW in TOP card ─── */
+    .ai-review-top {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      line-height: 1.65;
+      margin-bottom: 14px;
+      flex-grow: 1;
+    }
+
+    /* ─── MAPS BUTTON ─── */
+    .maps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      background: #0d2e1c;
+      color: #4ade80;
+      border: 1px solid #14532d;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+      align-self: flex-start;
+    }
+    .maps-btn:hover { background: #14532d; border-color: #4ade80; }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      max-width: 760px;
+      margin: 4px auto 28px;
+      border: none;
+      border-top: 1px solid #1e293b;
+    }
+
+    /* ─── MORE LIST ─── */
+    .more-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .more-card {
+      background: #1e293b;
+      border: 1px solid #283548;
+      border-radius: 11px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      transition: border-color 0.15s;
+    }
+    .more-card:hover { border-color: #475569; }
+
+    .more-rank {
+      width: 32px; height: 32px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .more-body { min-width: 0; }
+    .more-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+    .more-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .more-review {
+      font-size: 0.79rem;
+      color: #64748b;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: -webkit-line-clamp 0.1s;
+    }
+    .more-card.expanded .more-review {
+      display: block;
+      -webkit-line-clamp: unset;
+    }
+
+    .more-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .score-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #f97316;
+      background: #1c0d04;
+      border: 1px solid #7c2d12;
+      border-radius: 6px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .mini-map {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+    }
+    .expand-btn {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 0.73rem;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .expand-btn:hover { color: #94a3b8; }
+
+    /* ─── NO RESULTS ─── */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 56px 20px;
+      color: #475569;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .no-results .icon { font-size: 3rem; margin-bottom: 12px; }
+    .no-results p { font-size: 0.95rem; line-height: 1.7; }
+
+    /* ─── FOOTER ─── */
+    .footer-note {
+      text-align: center;
+      color: #283548;
+      font-size: 0.72rem;
+      margin-top: 40px;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 700px) {
+      .top3-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .more-card { grid-template-columns: 30px 1fr; }
+      .more-actions { flex-direction: row; flex-wrap: wrap; grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="site-header">
+    <h1>Good<span>Mood</span> 🍽️</h1>
+    <p>เลือกย่านและงบ แล้วดู Top ร้านอาหารสำหรับทีม 8-12 คน</p>
+  </div>
+
+  <!-- ── FILTER ── -->
+  <div class="filter-wrap" id="filterWrap">
+    <div class="card">
+
+      <div class="label">เลือกย่าน</div>
+      <div class="chips" id="areaChips">
+        <button class="chip" data-value="ทองหล่อ">ทองหล่อ</button>
+        <button class="chip" data-value="พร้อมพงษ์">พร้อมพงษ์</button>
+        <button class="chip" data-value="สยาม">สยาม / ชิดลม</button>
+        <button class="chip" data-value="อารีย์">อารีย์</button>
+        <button class="chip" data-value="อโศก">อโศก</button>
+      </div>
+
+      <div class="label">งบต่อคน</div>
+      <div class="budget-row">
+        <span style="color:#64748b;font-size:0.82rem">฿200</span>
+        <span class="budget-value" id="budgetLabel">฿400</span>
+        <span style="color:#64748b;font-size:0.82rem">฿1,000+</span>
+      </div>
+      <input type="range" id="budgetSlider" min="0" max="4" value="1" step="1">
+
+      <div class="label">ขนาดทีม</div>
+      <div class="team-row" id="teamBtns">
+        <button class="team-btn active" data-value="8">8 คน</button>
+        <button class="team-btn" data-value="10">10 คน</button>
+        <button class="team-btn" data-value="12">12 คน</button>
+      </div>
+
+      <button class="btn-main" id="submitBtn" onclick="submitRequest()">
+        🔍 ดูร้านแนะนำเลย
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>กำลังค้นหาร้านแนะนำ…</p>
+      </div>
+      <div class="error-box" id="errorBox"></div>
+
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div class="results-wrap" id="resultsWrap">
+
+    <div class="context-bar">
+      <div class="context-info" id="contextText"></div>
+      <button class="btn-back" onclick="resetForm()">← เลือกใหม่</button>
+    </div>
+
+    <!-- TOP 3 -->
+    <div class="section-title">🏆 Top 3 แนะนำ</div>
+    <div class="top3-grid" id="top3Grid"></div>
+
+    <hr class="divider" id="divider">
+
+    <!-- MORE 10 -->
+    <div class="section-title" id="moreTitle">
+      📋 ตัวเลือกเพิ่มเติม <span class="sub" id="moreSub"></span>
+    </div>
+    <div class="more-list" id="moreList"></div>
+
+    <!-- NO RESULTS -->
+    <div class="no-results" id="noResults">
+      <div class="icon">😶</div>
+      <p>ไม่พบร้านที่ตรงเงื่อนไข<br>ลองเปลี่ยนย่านหรือเพิ่มงบดูครับ</p>
+    </div>
+
+    <p class="footer-note">ข้อมูลจาก GoodMood Sheet · เรียงตาม Composite Score · AI Review by Claude</p>
+  </div>
+
+<script>
+  /* ══════════════════════════════════════
+     CONFIG
+  ══════════════════════════════════════ */
+  const N8N_WEBHOOK_URL = 'https://n8n-external.exservice.io/webhook/goodmood';
+  const SHEET_ID  = '1hll3czKdZt22Dy1Oosw2roWHdF2yaEYEdsBHMLopOfM';
+  const SHEET_GID = '861066819';
+
+  const BUDGET_MAP = {
+    0: { label: '฿200',    value: 200  },
+    1: { label: '฿400',    value: 400  },
+    2: { label: '฿600',    value: 600  },
+    3: { label: '฿800',    value: 800  },
+    4: { label: '฿1,000+', value: 1000 }
+  };
+
+  const MEDAL  = ['🥇','🥈','🥉'];
+  const RCLASS = ['rank-1','rank-2','rank-3'];
+
+  let selectedArea = '';
+  let selectedTeam = 8;
+
+  /* ══════════════════════════════════════
+     INIT
+  ══════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('#areaChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#areaChips .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedArea = btn.dataset.value;
+      });
+    });
+
+    document.querySelectorAll('#teamBtns .team-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#teamBtns .team-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedTeam = parseInt(btn.dataset.value);
+      });
+    });
+
+    document.getElementById('budgetSlider').addEventListener('input', e => {
+      document.getElementById('budgetLabel').textContent = BUDGET_MAP[e.target.value].label;
+    });
+
+  });
+
+  /* ══════════════════════════════════════
+     SUBMIT — ยิง N8N, N8N return ทุกอย่าง
+  ══════════════════════════════════════ */
+  async function submitRequest() {
+    if (!selectedArea) { alert('กรุณาเลือกย่านก่อนครับ'); return; }
+
+    const budgetIdx = parseInt(document.getElementById('budgetSlider').value);
+    const budget    = BUDGET_MAP[budgetIdx];
+
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('errorBox').style.display = 'none';
+
+    try {
+      const res = await fetch(N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ area: selectedArea, budget: budget.value, teamSize: selectedTeam })
+      });
+      if (!res.ok) throw new Error(`N8N HTTP ${res.status}`);
+      const raw = await res.json();
+
+      // รองรับหลาย format: array / {results:[]} / N8N native [{json:{}}]
+      let list = [];
+      if (Array.isArray(raw))                 list = raw.map(r => r.json ?? r);
+      else if (Array.isArray(raw?.results))   list = raw.results;
+      else if (Array.isArray(raw?.restaurants)) list = raw.restaurants;
+      else if (Array.isArray(raw?.data))      list = raw.data;
+
+      // normalize price field (อาจมาเป็น "400 THB/person" หรือ number)
+      list = list.map(r => ({
+        ...r,
+        price: parseInt(String(r.price ?? '0').replace(/[^0-9]/g, '')) || 0
+      }));
+
+      const top3 = list.slice(0, 3);
+      const more = list.slice(3, 13);
+
+      showResults(top3, more, selectedArea, budget.label, selectedTeam);
+    } catch (err) {
+      const box = document.getElementById('errorBox');
+      box.style.display = 'block';
+      box.innerHTML = `❌ โหลดข้อมูลไม่ได้: ${err.message}`;
+    } finally {
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+
+  /* ══════════════════════════════════════
+     SHOW RESULTS
+  ══════════════════════════════════════ */
+  function showResults(top3, more, area, budgetLabel, teamSize) {
+    document.getElementById('filterWrap').style.display = 'none';
+    document.getElementById('resultsWrap').style.display = 'block';
+    document.getElementById('noResults').style.display = 'none';
+    document.getElementById('divider').style.display = '';
+    document.getElementById('moreTitle').style.display = '';
+
+    // Context bar
+    document.getElementById('contextText').innerHTML =
+      `📍 <strong>${area}</strong> &nbsp;·&nbsp; 💰 <strong>${budgetLabel}/คน</strong> &nbsp;·&nbsp; 👥 <strong>${teamSize} คน</strong> &nbsp;·&nbsp; Top <strong>${top3.length}</strong> + เพิ่มเติม <strong>${more.length}</strong>`;
+
+    /* ── TOP 3 ── */
+    const grid = document.getElementById('top3Grid');
+    grid.innerHTML = '';
+
+    if (top3.length === 0) {
+      document.getElementById('noResults').style.display = 'block';
+      document.getElementById('divider').style.display = 'none';
+      document.getElementById('moreTitle').style.display = 'none';
+      return;
+    }
+
+    top3.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = `top-card ${RCLASS[i]}`;
+      card.innerHTML = `
+        <span class="rank-medal">${MEDAL[i]}</span>
+        <div class="rest-name">${esc(r.name)}</div>
+        <div class="tags">
+          <span class="tag area">📍 ${esc(r.area)}</span>
+          <span class="tag price">฿${r.price}/คน</span>
+          <span class="tag star">⭐ ${r.rating}</span>
+          ${r.category ? `<span class="tag cat">${esc(r.category)}</span>` : ''}
+          ${r.bts ? `<span class="tag bts">🚇 ${esc(r.bts)}</span>` : ''}
+        </div>
+        <div class="ai-review-top">${esc(r.aiReview) || '<em style="color:#334155">ไม่มีรีวิว</em>'}</div>
+        <a class="maps-btn" href="https://www.google.com/maps/search/?api=1&query=${enc(r.name+' '+r.area)}" target="_blank" rel="noopener">🗺️ Google Maps</a>
+      `;
+      grid.appendChild(card);
+    });
+
+    /* ── MORE 10 ── */
+    const moreList = document.getElementById('moreList');
+    moreList.innerHTML = '';
+    document.getElementById('moreSub').textContent = more.length ? `(อันดับ 4–${3+more.length})` : '';
+
+    more.forEach((r, i) => {
+      const rank = i + 4;
+      const card = document.createElement('div');
+      card.className = 'more-card';
+      const hasReview = r.aiReview && r.aiReview.trim().length > 0;
+      card.innerHTML = `
+        <div class="more-rank">${rank}</div>
+        <div class="more-body">
+          <div class="more-name">${esc(r.name)}</div>
+          <div class="more-tags">
+            <span class="tag area">📍 ${esc(r.area)}</span>
+            <span class="tag price">฿${r.price}/คน</span>
+            <span class="tag star">⭐ ${r.rating}</span>
+            ${r.category ? `<span class="tag cat">${esc(r.category)}</span>` : ''}
+            ${r.bts ? `<span class="tag bts">🚇 ${esc(r.bts)}</span>` : ''}
+          </div>
+          <div class="more-review">${hasReview ? esc(r.aiReview) : '<em style="color:#334155">-</em>'}</div>
+        </div>
+        <div class="more-actions">
+          <span class="score-pill">${r.score ? 'Score ' + Number(r.score).toFixed(1) : r.rating ? '⭐ ' + r.rating : ''}</span>
+          <a class="maps-btn mini-map" href="https://www.google.com/maps/search/?api=1&query=${enc(r.name+' '+r.area)}" target="_blank" rel="noopener">🗺️</a>
+          ${hasReview ? `<button class="expand-btn" onclick="toggleExpand(this)">อ่านเพิ่ม ↓</button>` : ''}
+        </div>
+      `;
+      moreList.appendChild(card);
+    });
+  }
+
+  /* ══════════════════════════════════════
+     HELPERS
+  ══════════════════════════════════════ */
+  function toggleExpand(btn) {
+    const card = btn.closest('.more-card');
+    const expanded = card.classList.toggle('expanded');
+    btn.textContent = expanded ? 'ย่อ ↑' : 'อ่านเพิ่ม ↓';
+  }
+
+  function resetForm() {
+    document.getElementById('filterWrap').style.display = 'flex';
+    document.getElementById('resultsWrap').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+    document.querySelectorAll('#areaChips .chip').forEach(b => b.classList.remove('active'));
+    selectedArea = '';
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    return String(s)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function enc(s) { return encodeURIComponent(s || ''); }
+</script>
+</body>
+</html>
